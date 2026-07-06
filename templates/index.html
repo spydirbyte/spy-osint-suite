@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPY-OSINT-SUITE // Active Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="stamp" id="stamp">ACQUIRED</div>
+
+<header class="masthead">
+  <div class="masthead-left">
+    <div class="case-seal">&#10022;</div>
+    <div class="masthead-text">
+      <div class="masthead-title">SPY-OSINT-SUITE</div>
+      <div class="masthead-sub">Multi-Source Investigation Toolkit</div>
+    </div>
+  </div>
+  <div class="masthead-right">
+    <div class="case-number" id="active-case-label">NO CASE OPEN</div>
+    <div class="clearance" id="hud-status">
+      <span class="dot dot-off" id="status-dot"></span>
+      <span id="status-text">STANDBY</span>
+    </div>
+  </div>
+</header>
+
+<div class="waterfall" id="waterfall"></div>
+
+<div class="console">
+
+  <!-- LEFT: case + module nav -->
+  <aside class="folder folder-nav">
+    <div class="folder-tab">CASE FILE</div>
+    <div class="folder-body">
+
+      <div class="section-label">ACTIVE CASE</div>
+      <div class="field">
+        <select id="case-select"></select>
+      </div>
+      <div class="field-row">
+        <button class="btn btn-stamp-outline" id="btn-new-case">+ NEW CASE</button>
+        <button class="btn btn-stamp-outline" id="btn-delete-case">DELETE</button>
+      </div>
+
+      <div id="new-case-form" class="new-case-form" style="display:none;">
+        <input type="text" id="new-case-label" placeholder="case label, e.g. subject name">
+        <input type="text" id="new-case-notes" placeholder="notes (optional)">
+        <button class="btn btn-primary" id="btn-confirm-new-case">OPEN CASE</button>
+      </div>
+
+      <div class="section-label">MODULES</div>
+      <div class="module-nav" id="module-nav">
+        <button class="module-btn active" data-module="username">USERNAME SEARCH</button>
+        <button class="module-btn" data-module="email">EMAIL OSINT</button>
+        <button class="module-btn" data-module="domain">DOMAIN / IP RECON</button>
+        <button class="module-btn" data-module="file">FILE METADATA</button>
+        <button class="module-btn" data-module="phone">PHONE INTEL</button>
+        <button class="module-btn" data-module="dorks">DORK BUILDER</button>
+        <button class="module-btn" data-module="batch">BATCH MODE</button>
+        <button class="module-btn" data-module="report">CASE REPORT</button>
+      </div>
+
+      <div class="section-label">CREDENTIALS (OPTIONAL)</div>
+      <div class="field">
+        <label for="shodan-key">SHODAN API KEY</label>
+        <input type="password" id="shodan-key" placeholder="for domain/IP host lookups">
+      </div>
+      <div class="field">
+        <label for="hibp-key">HIBP API KEY</label>
+        <input type="password" id="hibp-key" placeholder="for email breach checks">
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: active module workspace -->
+  <main class="folder folder-main">
+    <div class="folder-tab" id="module-title">USERNAME SEARCH</div>
+    <div class="folder-body" id="module-body">
+
+      <!-- USERNAME -->
+      <section class="module-panel" data-panel="username">
+        <div class="field">
+          <label for="input-username">HANDLE TO SEARCH</label>
+          <input type="text" id="input-username" placeholder="e.g. torvalds">
+        </div>
+        <button class="btn btn-primary" id="btn-run-username">RUN SEARCH &#9656;</button>
+        <div class="results" id="results-username"></div>
+      </section>
+
+      <!-- EMAIL -->
+      <section class="module-panel" data-panel="email" style="display:none;">
+        <div class="field">
+          <label for="input-email">EMAIL ADDRESS</label>
+          <input type="text" id="input-email" placeholder="e.g. name@example.com">
+        </div>
+        <button class="btn btn-primary" id="btn-run-email">RUN CHECK &#9656;</button>
+        <div class="results" id="results-email"></div>
+      </section>
+
+      <!-- DOMAIN -->
+      <section class="module-panel" data-panel="domain" style="display:none;">
+        <div class="field">
+          <label for="input-domain">DOMAIN OR HOSTNAME</label>
+          <input type="text" id="input-domain" placeholder="e.g. example.com">
+        </div>
+        <button class="btn btn-primary" id="btn-run-domain">RUN RECON &#9656;</button>
+        <div class="results" id="results-domain"></div>
+      </section>
+
+      <!-- FILE -->
+      <section class="module-panel" data-panel="file" style="display:none;">
+        <div class="field">
+          <label for="input-file">IMAGE OR PDF FILE</label>
+          <input type="file" id="input-file" accept=".jpg,.jpeg,.png,.tiff,.webp,.pdf">
+        </div>
+        <button class="btn btn-primary" id="btn-run-file">EXTRACT METADATA &#9656;</button>
+        <div class="results" id="results-file"></div>
+      </section>
+
+      <!-- PHONE -->
+      <section class="module-panel" data-panel="phone" style="display:none;">
+        <div class="field">
+          <label for="input-phone">PHONE NUMBER</label>
+          <input type="text" id="input-phone" placeholder="e.g. +1 415 555 2671">
+          <label for="input-phone-region" style="margin-top:6px;">FALLBACK REGION (ISO 2-letter)</label>
+          <input type="text" id="input-phone-region" value="US" maxlength="2" style="text-transform:uppercase;">
+        </div>
+        <button class="btn btn-primary" id="btn-run-phone">ANALYZE &#9656;</button>
+        <div class="results" id="results-phone"></div>
+      </section>
+
+      <!-- DORKS -->
+      <section class="module-panel" data-panel="dorks" style="display:none;">
+        <div class="field">
+          <label for="input-dork-type">SUBJECT TYPE</label>
+          <select id="input-dork-type">
+            <option value="name">Full name</option>
+            <option value="username">Username</option>
+            <option value="email">Email</option>
+            <option value="domain">Domain</option>
+            <option value="phone">Phone number</option>
+            <option value="image_url">Image URL (reverse search)</option>
+          </select>
+          <label for="input-dork-value" style="margin-top:6px;">SUBJECT VALUE</label>
+          <input type="text" id="input-dork-value" placeholder="name / handle / domain / phone / or a public image URL...">
+        </div>
+        <button class="btn btn-primary" id="btn-run-dorks">BUILD DIRECTIVES &#9656;</button>
+        <div class="results" id="results-dorks"></div>
+      </section>
+
+      <!-- BATCH -->
+      <section class="module-panel" data-panel="batch" style="display:none;">
+        <div class="field">
+          <label for="input-batch-module">MODULE</label>
+          <select id="input-batch-module">
+            <option value="username">Username Search</option>
+            <option value="email">Email OSINT</option>
+            <option value="domain">Domain / IP Recon</option>
+            <option value="phone">Phone Intel</option>
+          </select>
+          <label for="input-batch-subjects" style="margin-top:6px;">SUBJECTS (ONE PER LINE, MAX 25)</label>
+          <textarea id="input-batch-subjects" rows="8" placeholder="one subject per line..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="btn-run-batch">RUN BATCH &#9656;</button>
+        <div class="results" id="results-batch"></div>
+      </section>
+
+      <!-- REPORT -->
+      <section class="module-panel" data-panel="report" style="display:none;">
+        <p class="report-intro">Compile every finding logged to the active case into a dossier.</p>
+        <div class="field-row">
+          <button class="btn btn-stamp-outline" id="btn-export-md">EXPORT .MD</button>
+          <button class="btn btn-stamp-outline" id="btn-export-pdf">EXPORT .PDF</button>
+        </div>
+        <div class="section-label">CASE FINDINGS PREVIEW</div>
+        <div class="results" id="results-report"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- RIGHT: case ledger -->
+  <aside class="folder folder-ledger">
+    <div class="folder-tab">CASE LEDGER</div>
+    <div class="folder-body">
+      <div class="section-label">LOGGED FINDINGS</div>
+      <div class="ticker" id="ledger"></div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

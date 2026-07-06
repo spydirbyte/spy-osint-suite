@@ -1,0 +1,13 @@
+services:
+  spy-osint-suite:
+    build: .
+    container_name: spy-osint-suite
+    ports:
+      # Bound to 127.0.0.1 only — same "your machine only" reach as running
+      # this with a plain venv. Change to "5001:5001" if you deliberately
+      # want it reachable from other devices on your network.
+      - "127.0.0.1:5001:5001"
+    volumes:
+      # Case files and the SQLite DB persist on the host across rebuilds/restarts.
+      - ./data:/app/data
+    restart: unless-stopped
